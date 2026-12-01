@@ -56,7 +56,8 @@ export default function NuevoUsuario({ miRol }: { miRol: string }) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: u }),
     })
-    setUsernameTaken(res.ok)
+    const { available } = await res.json()
+    setUsernameTaken(res.ok && available === false)
   }
 
   async function handleSubmit(e: React.FormEvent) {

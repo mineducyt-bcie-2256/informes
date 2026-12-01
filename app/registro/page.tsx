@@ -88,7 +88,8 @@ function RegistroForm() {
       headers: { 'Content-Type': 'application/json' },
       body:    JSON.stringify({ username: u }),
     })
-    setUsernameTaken(res.ok)
+    const { available } = await res.json()
+    setUsernameTaken(res.ok && available === false)
   }
 
   // ¿El formulario está listo para enviar según el tipo de institución?
