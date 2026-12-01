@@ -69,8 +69,24 @@ export async function POST(req: NextRequest) {
       if (!userId) return NextResponse.json({ error: 'No se pudo obtener el ID del usuario' }, { status: 500 })
     }
 
-    // Usuario creado en auth.users
-    // El perfil será actualizado por trigger de Supabase automáticamente
+    const profileData = {
+      id:                  userId,
+      username:            username?.trim().toLowerCase() || null,
+      nombre:              nombre   || null,
+      cargo:               cargo    || null,
+      rol:                 rol      || 'usuario',
+      activo:              fromRegistro ? true : (activo ?? true),
+      email,
+      empresa_supervision: empresa_supervision || null,
+      institucion:         institucion         || null,
+    }
+
+    const { error: perfilErr } = await adminClient.from('profiles').upsert(profileData, { onConflict: 'id' })
+    if (perfilErr) {
+      await adminClient.auth.admin.deleteUser(userId)
+      return NextResponse.json({ error: 'Error en perfil: ' + perfilErr.message }, { status: 500 })
+    }
+
     return NextResponse.json({ ok: true, userId })
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 })
